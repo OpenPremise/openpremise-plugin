@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "openpremise-assure": {
+      "serverUrl": "https://mcp.openpremise.com/mcp"
+    }
+  }
+}

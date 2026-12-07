@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "openpremise",
+  "displayName": "OpenPremise Assure",
+  "version": "0.2.3",
+  "description": "Deterministic formal verification for AI-written code (Rust + Lean 4.35.0): verify auth, databases, and Post-Quantum Cryptography with zero LLM in the verdict loop.",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "Symbolia",
+    "email": "billy@symbolia.com.au",
+    "url": "https://symbolia.ai"
+  },
+  "homepage": "https://openpremise.com",
+  "repository": "https://github.com/OpenPremise/openpremise",
+  "license": "Apache-2.0",
+  "keywords": [
+    "formal-verification",
+    "lean4",
+    "post-quantum-cryptography",
+    "pqc",
+    "security",
+    "code-verification",
+    "openpremise"
+  ],
+  "suggestedPrompts": [
+    "List all formal verification profiles and PQC packs supported by OpenPremise Assure.",
+    "Check this repository's TLS and SSH configs for post-quantum cryptography compliance.",
+    "Verify whether our backend routes enforce authentication using OpenPremise Assure."
+  ]
+}
