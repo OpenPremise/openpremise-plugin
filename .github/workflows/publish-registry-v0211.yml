@@ -1,0 +1,34 @@
+name: Publish verified MCP Registry v0.2.11
+on:
+  push:
+    branches: [release/registry-v0.2.11]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Verify the released plugin and approved manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote https://github.com/OpenPremise/openpremise-plugin.git refs/tags/v0.2.11 | cut -f1)" = 6f73dcf13c20a03ca0c4754a637d4fc045a91454
+          echo '4721328c5fc660657b39ca35928dd06c39e745778eb8ba6e371b8b76a52ffc94  registry/server.json' | sha256sum --check
+      - name: Verify the official publisher and publish the signed-in organization’s release
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          curl --fail --silent --show-error --location --output "$archive" "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.23/$archive"
+          echo "d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c  $archive" | sha256sum --check
+          tar -xzf "$archive" mcp-publisher
+          ./mcp-publisher validate registry/server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish registry/server.json

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.OpenPremise/openpremise",
+  "title": "OpenPremise Assure",
+  "description": "Formal verification for AI code (Lean 4 + Rust): auth, DB, and post-quantum crypto checks.",
+  "version": "0.2.11",
+  "websiteUrl": "https://openpremise.com",
+  "repository": {
+    "url": "https://github.com/OpenPremise/openpremise",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.openpremise.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer token (Bearer <ASSURE_API_KEY>) for higher limits; omit for 25 free keyless checks/day.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
