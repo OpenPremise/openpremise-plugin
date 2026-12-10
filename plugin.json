@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openpremise",
   "displayName": "OpenPremise Assure",
-  "version": "0.2.3",
+  "version": "0.2.11",
   "description": "Deterministic formal verification for AI-written code (Rust + Lean 4.35.0): verify auth, databases, and Post-Quantum Cryptography with zero LLM in the verdict loop.",
   "logo": "assets/logo.png",
   "author": {
