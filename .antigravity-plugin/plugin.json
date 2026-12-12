@@ -1,0 +1,20 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "openpremise",
+  "displayName": "OpenPremise Assure",
+  "description": "Check code, database declarations and post-quantum cryptography with OpenPremise Assure. List supported checks before sending selected files to the hosted service.",
+  "version": "0.2.11",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "List the available checks without sending any project files.",
+    "Show which files a hosted sign-in check would need before sending anything.",
+    "Which inputs would you need for a post-quantum TLS check?"
+  ],
+  "author": {
+    "name": "Symbolia",
+    "url": "https://symbolia.ai"
+  },
+  "homepage": "https://openpremise.com",
+  "repository": "https://github.com/OpenPremise/openpremise-plugin",
+  "license": "Apache-2.0"
+}
