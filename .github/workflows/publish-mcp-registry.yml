@@ -1,0 +1,93 @@
+name: Publish Official MCP Registry
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.21
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify manifest version & live remote MCP server parity
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request
+
+          srv = json.loads(pathlib.Path("server.json").read_text(encoding="utf-8"))
+          plg = json.loads(pathlib.Path("plugin.json").read_text(encoding="utf-8"))
+          ver = srv["version"]
+          assert ver == plg["version"], f"version mismatch: server.json={ver} != plugin.json={plg['version']}"
+          ref_name = os.environ.get("GITHUB_REF_NAME", "")
+          if os.environ.get("GITHUB_REF_TYPE") == "tag":
+              assert ref_name == f"v{ver}", f"tag {ref_name} != v{ver}"
+
+          def rpc(method, params, req_id):
+              body = json.dumps({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params}).encode("utf-8")
+              req = urllib.request.Request(
+                  "https://mcp.openpremise.com/mcp",
+                  data=body,
+                  headers={
+                      "Content-Type": "application/json",
+                      "Accept": "application/json, text/event-stream",
+                      "User-Agent": f"OpenPremise-MCP-OIDC/{ver}",
+                  },
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  assert resp.status == 200, (method, resp.status)
+                  data = json.loads(resp.read().decode("utf-8"))
+                  assert "error" not in data, data
+                  return data["result"]
+
+          init = rpc("initialize", {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "mcp-oidc-gate", "version": ver}}, 1)
+          live_ver = (init.get("serverInfo") or {}).get("version")
+          assert live_ver == ver, f"live MCP server version {live_ver} != {ver}"
+          tools = rpc("tools/list", {}, 2).get("tools") or []
+          assert len(tools) >= 3, tools
+          print(f"OK manifest + live MCP server parity verified: {ver} ({len(tools)} tools)")
+          PY
+
+      - name: Install pinned mcp-publisher CLI
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/${archive}" -o "${archive}"
+          tar xzf "${archive}" mcp-publisher
+          chmod +x ./mcp-publisher
+          ./mcp-publisher --version
+
+      - name: Validate server.json
+        run: ./mcp-publisher validate server.json
+
+      - name: Authenticate via GitHub Actions OIDC & publish
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json
+
+      - name: Verify live Official MCP Registry readback
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, time, urllib.request
+          ver = json.loads(pathlib.Path("server.json").read_text(encoding="utf-8"))["version"]
+          url = "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.OpenPremise/openpremise"
+          for attempt in range(6):
+              with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": f"OpenPremise-MCP-OIDC/{ver}"}), timeout=20) as resp:
+                  body = resp.read().decode("utf-8")
+              if f'"version":"{ver}"' in body or f'"version": "{ver}"' in body:
+                  print(f"LIVE OFFICIAL MCP REGISTRY VERIFIED: io.github.OpenPremise/openpremise@{ver}")
+                  break
+              if attempt == 5:
+                  raise SystemExit(f"Registry did not list version {ver} yet")
+              time.sleep(3)
+          PY
