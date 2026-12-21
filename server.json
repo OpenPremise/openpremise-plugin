@@ -3,7 +3,7 @@
   "name": "io.github.OpenPremise/openpremise",
   "title": "OpenPremise Assure",
   "description": "Formal verification for AI code (Lean 4 + Rust): auth, DB, and post-quantum crypto checks.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "websiteUrl": "https://openpremise.com",
   "repository": {
     "url": "https://github.com/OpenPremise/openpremise",
